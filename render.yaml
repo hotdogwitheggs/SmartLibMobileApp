@@ -16,6 +16,8 @@ services:
         generateValue: true
       - key: APP_URL
         value: https://lnu-smartlib-api.onrender.com
+      - key: SANCTUM_STATEFUL_DOMAINS
+        value: lnu-smartlib-api.onrender.com
       - key: LOG_CHANNEL
         value: stderr
       - key: LOG_LEVEL
