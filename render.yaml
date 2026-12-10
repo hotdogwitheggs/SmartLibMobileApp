@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: lnu-smartlib-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: .
+    dockerfilePath: ./backend/Dockerfile.render
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY_BASE64
+        generateValue: true
+      - key: APP_URL
+        value: https://lnu-smartlib-api.onrender.com
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: lnu-smartlib-db
+          property: connectionString
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: CORS_ALLOWED_ORIGINS
+        value: capacitor://localhost,http://localhost,https://localhost,http://localhost:5173
+      - key: SEED_DEMO_DATA
+        value: "true"
+
+databases:
+  - name: lnu-smartlib-db
+    databaseName: library_management
+    user: library_app
+    postgresMajorVersion: "17"
+    plan: free
+    region: singapore
+    ipAllowList: []

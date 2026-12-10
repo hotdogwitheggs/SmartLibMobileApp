@@ -13,6 +13,11 @@ The browser first requests /sanctum/csrf-cookie, then posts credentials to /api/
 | POST | /api/auth/register | Public, rate limited | Create a member account; public registration can never assign staff roles |
 | GET | /api/auth/me | Signed in | Return the current account |
 | POST | /api/auth/logout | Signed in | End the current session |
+| POST | /api/mobile/auth/login | Public, rate limited | Issue a 30-day Sanctum bearer token for a native app |
+| POST | /api/mobile/auth/register | Public, rate limited | Create a member and issue a native-app token |
+| POST | /api/mobile/auth/logout | Signed in with bearer token | Revoke the current device token |
+
+The native app keeps its token in the iOS Keychain or Android Keystore. Native clients send it as `Authorization: Bearer <token>`; protected API routes and role checks are shared with the browser client. Configure `CORS_ALLOWED_ORIGINS` for the app's local WebView origin and use HTTPS for deployed API traffic.
 
 ## Roles
 

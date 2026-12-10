@@ -1,0 +1,28 @@
+FROM php:8.4-apache-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libicu-dev libpq-dev unzip \
+    && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql \
+    && a2enmod rewrite headers \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+RUN echo 'ServerName localhost' >> /etc/apache2/apache2.conf
+
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+
+WORKDIR /var/www/html
+
+COPY backend/ ./
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+COPY docker/apache/ports.conf /etc/apache2/ports.conf
+COPY docker/apache/laravel.conf /etc/apache2/sites-available/000-default.conf
+COPY docker/apache/start-render.sh /usr/local/bin/start-render
+RUN chmod +x /usr/local/bin/start-render
+
+ENV PORT=10000
+EXPOSE 10000
+
+CMD ["/usr/local/bin/start-render"]

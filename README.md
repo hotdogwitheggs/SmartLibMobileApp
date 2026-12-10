@@ -38,6 +38,43 @@ docker compose exec backend php artisan db:seed --force
 
 Open the app at <http://localhost:8080>. The API health check is available at <http://localhost:8080/api/health>. The local PostgreSQL port is `5432` by default; change `POSTGRES_PORT` in `.env` if that port is already in use.
 
+## Android and iOS app
+
+The Vue frontend can also be packaged as a native Android or iOS app with Capacitor. Install Android Studio and an Android SDK (API 24 or newer) for Android builds. iOS builds require macOS and Xcode. Capacitor 8 needs Node.js 24; the frontend container uses Node 24.
+
+Configure the native app's API URL, then generate and sync a platform project:
+
+```bash
+cp frontend/.env.mobile.example frontend/.env.mobile
+# Edit VITE_MOBILE_API_BASE_URL in frontend/.env.mobile for a reachable API.
+docker compose up -d --build
+docker compose exec frontend npm run mobile:android:sync
+```
+
+For the Android emulator, `http://10.0.2.2:8080/api` reaches the host machine's port 8080. The debug Android manifest permits local HTTP for development; use an HTTPS API URL for release builds. iOS and production builds require HTTPS. For a physical Android device, use a reachable server address and configure `CORS_ALLOWED_ORIGINS` in `backend/.env` for the native WebView origins. Open `frontend/android` in Android Studio to run on an emulator/device or build an APK. Open `frontend/ios` in Xcode on a Mac, then run `npm run mobile:ios:sync` before building.
+
+Native login uses expiring, revocable Laravel Sanctum device tokens. The 30-day token is stored using iOS Keychain or Android Keystore and is revoked on logout. The browser continues to use session cookies. The chatbot remains a non-functional placeholder.
+
+### Free Render demo backend
+
+`render.yaml` defines a Render Blueprint with a free Laravel API service and a free PostgreSQL database in Singapore. This lets an installed Android app reach the API over the internet when your computer and local Docker services are off. It is for a temporary presentation demo, not long-term library data: Render sleeps the API after 15 minutes of inactivity, and its free PostgreSQL database expires after 30 days without backups. The demo seeder uses the repository's public sample accounts, so keep the database synthetic and do not enter real patron information. Keep both plans set to `free` and do not add a payment method; if free usage limits are reached without a payment method, Render suspends the service instead of billing for overages.
+
+1. Push the project to a Git repository that your Render account can access, then create a Blueprint from that repository and review `render.yaml`. Both services explicitly use the free plan.
+2. Render generates a private `APP_KEY_BASE64` value from the Blueprint. The container startup script converts it to Laravel's `APP_KEY` format before caching configuration; do not publish or share that generated value.
+3. Wait for the API health check to pass at `https://lnu-smartlib-api.onrender.com/api/health` (use the actual hostname Render assigns if it differs, and update `APP_URL` in Render to match).
+4. Copy `frontend/.env.mobile.render.example` to `frontend/.env.mobile` and set `VITE_MOBILE_API_BASE_URL` to the deployed API URL ending in `/api`.
+5. Build and sync the Android app with `docker compose run --rm --no-deps frontend npm run mobile:android:sync`, then open `frontend/android` in Android Studio and install it on your phone.
+
+Before presenting, open the API health URL once to wake a sleeping service; the first request after idle can take about a minute. The phone needs internet access at school. If the school network blocks Render, use mobile data. Free service limits and expiry are described in [Render's free-tier documentation](https://render.com/docs/free).
+
+### Build and share an Android APK
+
+Deploy the API first and set `frontend/.env.mobile` to its HTTPS API URL ending in `/api`. Then run `docker compose run --rm --no-deps frontend npm run mobile:android:sync` from the repository root to build the mobile web app and copy it into the Android project.
+
+Open `frontend/android` in Android Studio. Set **Gradle JDK** to JDK 21 under **Settings > Build, Execution, Deployment > Build Tools > Gradle**, then choose **Build > Build Bundle(s) / APK(s) > Build APK(s)**. The debug APK is written to `frontend/android/app/build/outputs/apk/debug/app-debug.apk`. Android users can install that file after allowing installs from the app they used to open it (such as Files or their browser). Share the APK through a school-approved file-sharing service.
+
+This debug APK is for demos and direct Android installation; it is not a Google Play release. The hosted API must be deployed and reachable for login and library data to work. Do not put real patron data in the free demo backend.
+
 ## Common commands
 
 ```bash

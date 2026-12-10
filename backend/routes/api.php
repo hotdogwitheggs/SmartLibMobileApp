@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\FineController;
 use App\Http\Controllers\Api\LookupController;
 use App\Http\Controllers\Api\MemberController;
+use App\Http\Controllers\Api\MobileAuthController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SettingsController;
@@ -27,6 +28,12 @@ Route::prefix('auth')->group(function (): void {
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
     });
+});
+
+Route::prefix('mobile/auth')->group(function (): void {
+    Route::post('/login', [MobileAuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/register', [MobileAuthController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/logout', [MobileAuthController::class, 'logout'])->middleware('auth:sanctum');
 });
 
 Route::middleware(['auth:sanctum', 'active'])->group(function (): void {

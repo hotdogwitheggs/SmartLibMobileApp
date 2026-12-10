@@ -1,7 +1,11 @@
 .git
+backups
 .env
 **/.env
+**/.env.mobile
 **/node_modules
 **/vendor
 **/dist
+frontend/android
+frontend/ios
 backend/storage/logs/*.log
