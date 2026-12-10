@@ -5,7 +5,7 @@ use App\Http\Middleware\ValidateMobileApiCsrfToken;
 use Laravel\Sanctum\Http\Middleware\AuthenticateSession;
 use Laravel\Sanctum\Sanctum;
 
-$defaultStatefulDomains = app()->environment('production')
+$defaultStatefulDomains = env('APP_ENV', 'production') === 'production'
     ? Sanctum::currentApplicationUrlWithPort()
     : implode(',', [
         'localhost',
